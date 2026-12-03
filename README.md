@@ -33,7 +33,7 @@ Tests live in `test/` and cover dungeon generation invariants, movement/collisio
 
 - **Arrow keys / WASD** — move
 - **1–9** — recall the Nth held memory cue (reveals matching hidden doors)
-- **R** — restart run
+- **R** — open the run summary (press R / Enter / Escape or the **New Run** button to start a fresh run)
 - Touch: swipe on the canvas or use the on-screen D-pad; tap cue chips to recall
 
 Collect memory shards, recall cues to reveal hidden doors, reach the exit, and survive the boss floors. Held cues decay over turns — recall at the right moment.

@@ -59,3 +59,14 @@ describe('boss floor gating', () => {
     }
   })
 })
+
+import { isBossFloor } from '../src/core/game'
+
+describe('isBossFloor', () => {
+  it('matches nextFloor logic for floor 1 and later', () => {
+    expect(isBossFloor(1, 5)).toBe(false)
+    expect(isBossFloor(5, 5)).toBe(true)
+    expect(isBossFloor(1, 1)).toBe(true)
+    expect(isBossFloor(0, 5)).toBe(false)
+  })
+})

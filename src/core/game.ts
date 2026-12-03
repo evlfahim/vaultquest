@@ -58,10 +58,15 @@ export interface GameOptions {
 export const DEFAULT_DECAY_TURNS = 25
 export const DEFAULT_BOSS_EVERY = 5
 
+/** A floor is a boss floor when its number is a multiple of bossEvery. */
+export function isBossFloor(floor: number, bossEvery: number): boolean {
+  return floor > 0 && floor % bossEvery === 0
+}
+
 export function createGame(opts: GameOptions = {}): GameState {
   const seed = opts.seed ?? Math.floor(Math.random() * 1e9)
   const bossEvery = opts.bossEvery ?? DEFAULT_BOSS_EVERY
-  const dungeon = generateDungeon({ seed, width: opts.width, height: opts.height, roomCount: opts.roomCount, bossFloor: 1 % bossEvery === 0 })
+  const dungeon = generateDungeon({ seed, width: opts.width, height: opts.height, roomCount: opts.roomCount, bossFloor: isBossFloor(1, bossEvery) })
   return {
     floor: 1,
     dungeon,
@@ -174,7 +179,7 @@ function nextFloor(state: GameState): GameEvent[] {
     width: state.dungeon.width,
     height: state.dungeon.height,
     roomCount: state.dungeon.rooms.length,
-    bossFloor: nextFloorNum % state.bossEvery === 0,
+    bossFloor: isBossFloor(nextFloorNum, state.bossEvery),
   })
   state.floor = nextFloorNum
   state.dungeon = dungeon

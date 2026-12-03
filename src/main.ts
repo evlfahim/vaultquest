@@ -33,7 +33,7 @@ app.innerHTML = `
       <div id="cue-buttons" class="cue-buttons" aria-label="Recall memories"></div>
       <div id="shop" class="shop" aria-label="Meta shop"></div>
       <button id="end-run" class="end-run-btn" type="button">End Run</button>
-      <div class="controls-hint">Arrow keys / WASD to move · 1-9 to recall · R to restart · swipe or D-pad on touch</div>
+      <div class="controls-hint">Arrow keys / WASD to move · 1-9 to recall · R for run summary · swipe or D-pad on touch</div>
     </aside>
   </main>
   <div id="summary" class="summary" aria-hidden="true"></div>
