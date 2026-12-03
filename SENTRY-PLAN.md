@@ -29,7 +29,7 @@ Core logic (dungeon gen, memory system, turn loop) lives in a framework-free src
 
 ## Steps
 - [x] 1. Scaffold project: npm create vite vaultquest -- --template vanilla-ts; add vitest; run npm install
-- [ ] 2. Write core types and dungeon generator (rooms, corridors, hidden doors, memory shards) in src/core; add unit tests for generation invariants (connectivity, hidden doors present)
+- [x] 2. Write core types and dungeon generator (rooms, corridors, hidden doors, memory shards) in src/core; add unit tests for generation invariants (connectivity, hidden doors present)
 - [ ] 3. Implement turn loop and movement in src/core; test that movement, collision, and floor transitions work
 - [ ] 4. Implement memory system: collect, recall, decay; test reveal/reroute behavior and decay timing
 - [ ] 5. Add boss floor gating: hidden door requires specific memory cue; test locked/unlocked states
