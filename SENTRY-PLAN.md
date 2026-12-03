@@ -38,5 +38,5 @@ Core logic (dungeon gen, memory system, turn loop) lives in a framework-free src
 - [x] 8. Add meta shop and localStorage persistence (unlocks, upgrades); test save/load round-trip
 - [x] 9. Add run summary screen with memory stats; test stat accumulation
 - [x] 10. Add floor themes and palettes; verify visual variety
-- [ ] 11. Polish: glitch/memory-flash effects, audio cues, responsive layout
+- [x] 11. Polish: glitch/memory-flash effects, audio cues, responsive layout
 - [ ] 12. Write README: how to run (npm run dev), how to test (npm test), and how to turn the core into a plugin (import src/core, drive the state machine, supply your own renderer)

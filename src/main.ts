@@ -7,6 +7,8 @@ import { loadMeta, saveMeta, derivedUpgrades, recordFloorCleared, recordRunEnd, 
 import { Shop } from './ui/shop'
 import { SummaryScreen } from './ui/summary'
 import { summarizeRun } from './core/summary'
+import { AudioCue } from './ui/audio'
+import { Effects } from './ui/effects'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) throw new Error('#app missing')
@@ -43,6 +45,19 @@ const cueButtons = document.querySelector<HTMLElement>('#cue-buttons')!
 
 const renderer = new CanvasRenderer(canvas, 24)
 const hud = new Hud(hudRoot)
+const audio = new AudioCue()
+const effects = new Effects(canvas, document.querySelector<HTMLElement>('.stage')!)
+const muteBtn = document.createElement('button')
+muteBtn.className = 'mute-btn'
+muteBtn.type = 'button'
+muteBtn.textContent = '🔊 Sound'
+muteBtn.setAttribute('aria-pressed', 'true')
+muteBtn.addEventListener('click', () => {
+  audio.enabled = !audio.enabled
+  muteBtn.textContent = audio.enabled ? '🔊 Sound' : '🔇 Muted'
+  muteBtn.setAttribute('aria-pressed', String(audio.enabled))
+})
+document.querySelector('.stage')!.appendChild(muteBtn)
 
 let meta: MetaState = loadMeta(localStorage)
 const summaryScreen = new SummaryScreen(document.querySelector<HTMLElement>('#summary')!)
@@ -90,6 +105,8 @@ function pushLog(events: { message?: string; type?: string; floor?: number }[]):
 function doMove(dir: Direction): void {
   const events = movePlayer(state, dir)
   pushLog(events)
+  audio.playEvents(events)
+  effects.handleEvents(events)
   for (const ev of events) hud.pushEvent(ev)
   shop.update()
 render()
@@ -98,6 +115,8 @@ render()
 function doRecall(cueId: string): void {
   const events = recallMemory(state, cueId)
   pushLog(events)
+  audio.playEvents(events)
+  effects.handleEvents(events)
   for (const ev of events) hud.pushEvent(ev)
   shop.update()
 render()

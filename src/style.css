@@ -56,3 +56,35 @@ body { margin: 0; background: #0d0f14; color: #e8e6f0; font-family: system-ui, s
 .summary-restart { width: 100%; background: #ffd166; color: #1a1730; border: none; border-radius: 8px; padding: 0.6rem; font-weight: 700; cursor: pointer; }
 .end-run-btn { background: #1d2230; color: #e8e6f0; border: 1px solid #2a2f3d; border-radius: 6px; padding: 0.4rem; cursor: pointer; }
 .end-run-btn:hover { border-color: #ffd166; }
+
+/* Polish: effects, audio button, responsive */
+.stage { position: relative; }
+.memory-flash { position: absolute; inset: 0; pointer-events: none; border-radius: 8px; opacity: 0; z-index: 5; }
+.memory-flash-active { animation: flash 0.45s ease-out; }
+.memory-flash-recall { box-shadow: inset 0 0 60px rgba(126,224,210,0.55); }
+.memory-flash-shard { box-shadow: inset 0 0 60px rgba(126,224,210,0.4); }
+.memory-flash-door { box-shadow: inset 0 0 60px rgba(63,143,95,0.6); }
+.memory-flash-lost { box-shadow: inset 0 0 60px rgba(255,107,107,0.5); }
+.memory-flash-transition { box-shadow: inset 0 0 80px rgba(255,209,102,0.55); }
+@keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+#game-canvas.glitch { animation: glitch 0.35s steps(2); }
+@keyframes glitch {
+  0% { transform: translate(0,0); filter: none; }
+  25% { transform: translate(-3px,1px); filter: hue-rotate(40deg) saturate(2); }
+  50% { transform: translate(3px,-2px); filter: hue-rotate(-60deg); }
+  75% { transform: translate(-2px,-1px); filter: saturate(1.6); }
+  100% { transform: translate(0,0); filter: none; }
+}
+.mute-btn { position: absolute; top: 8px; right: 8px; z-index: 6; background: rgba(20,24,36,0.85); color: #e8e6f0; border: 1px solid #2a2f3d; border-radius: 6px; padding: 0.3rem 0.5rem; font-size: 0.75rem; cursor: pointer; }
+.mute-btn:hover { border-color: #7ee0d2; }
+@media (max-width: 560px) {
+  .app-header h1 { font-size: 1.25rem; }
+  .layout { gap: 0.6rem; }
+  .side { flex: 1 1 100%; }
+  .hud-top { font-size: 0.72rem; }
+  .summary-card { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-flash-active, #game-canvas.glitch { animation: none; }
+  .hud-memory-fill { transition: none; }
+}
