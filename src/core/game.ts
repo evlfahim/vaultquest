@@ -13,10 +13,17 @@ export const DIRS: Record<Direction, Vec> = {
 export type GameStatus = 'playing' | 'won'
 
 export interface GameEvent {
-  type: 'move' | 'blocked' | 'shard' | 'door-revealed' | 'floor-transition' | 'exit' | 'recall' | 'recall-failed'
+  type: 'move' | 'blocked' | 'shard' | 'door-revealed' | 'floor-transition' | 'exit' | 'recall' | 'recall-failed' | 'cue-lost' | 'cue-decay'
   message?: string
   cueId?: string
   floor?: number
+  turnsLeft?: number
+}
+
+export interface MemoryStats {
+  collected: number
+  recalled: number
+  lost: number
 }
 
 export interface GameState {
@@ -24,11 +31,14 @@ export interface GameState {
   dungeon: Dungeon
   player: Vec
   heldCues: string[]
+  cueTimers: Record<string, number>
   recalledCues: string[]
+  stats: MemoryStats
   turn: number
   status: GameStatus
   log: string[]
   seed: number
+  decayTurns: number
 }
 
 export interface GameOptions {
@@ -37,7 +47,11 @@ export interface GameOptions {
   height?: number
   roomCount?: number
   maxFloors?: number
+  decayTurns?: number
 }
+
+/** Default turns a held cue survives before fading. */
+export const DEFAULT_DECAY_TURNS = 25
 
 export function createGame(opts: GameOptions = {}): GameState {
   const seed = opts.seed ?? Math.floor(Math.random() * 1e9)
@@ -47,11 +61,34 @@ export function createGame(opts: GameOptions = {}): GameState {
     dungeon,
     player: { ...dungeon.spawn },
     heldCues: [],
+    cueTimers: {},
     recalledCues: [],
+    stats: { collected: 0, recalled: 0, lost: 0 },
     turn: 0,
+    decayTurns: opts.decayTurns ?? DEFAULT_DECAY_TURNS,
     status: 'playing',
     log: ['Floor 1'],
     seed,
+  }
+}
+
+function decayCues(state: GameState, events: GameEvent[]): void {
+  const lost: string[] = []
+  for (const cueId of [...state.heldCues]) {
+    const t = (state.cueTimers[cueId] ?? 0) - 1
+    if (t <= 0) {
+      lost.push(cueId)
+      delete state.cueTimers[cueId]
+      events.push({ type: 'cue-lost', cueId, message: `Memory ${cueId} faded` })
+    } else {
+      state.cueTimers[cueId] = t
+      events.push({ type: 'cue-decay', cueId, turnsLeft: t })
+    }
+  }
+  for (const cueId of lost) {
+    state.heldCues = state.heldCues.filter((c) => c !== cueId)
+    state.stats.lost++
+    // if a lost cue was recalled this floor, its doors stay revealed (memory already spent)
   }
 }
 
@@ -94,7 +131,11 @@ export function movePlayer(state: GameState, dir: Direction): GameEvent[] {
   const shard = state.dungeon.shards.find((s) => !s.collected && s.x === nx && s.y === ny)
   if (shard) {
     shard.collected = true
-    if (!state.heldCues.includes(shard.cueId)) state.heldCues.push(shard.cueId)
+    if (!state.heldCues.includes(shard.cueId)) {
+      state.heldCues.push(shard.cueId)
+      state.cueTimers[shard.cueId] = state.decayTurns
+      state.stats.collected++
+    }
     events.push({ type: 'shard', cueId: shard.cueId, message: `Shard ${shard.id} (${shard.cueId})` })
   }
 
@@ -106,6 +147,7 @@ export function movePlayer(state: GameState, dir: Direction): GameEvent[] {
     events.push(...next)
   }
 
+  decayCues(state, events)
   return events
 }
 
@@ -139,6 +181,7 @@ export function recallMemory(state: GameState, cueId: string): GameEvent[] {
     return events
   }
   state.recalledCues.push(cueId)
+  state.stats.recalled++
   state.turn++
   events.push({ type: 'recall', cueId })
   for (const door of state.dungeon.doors) {
@@ -147,6 +190,7 @@ export function recallMemory(state: GameState, cueId: string): GameEvent[] {
       events.push({ type: 'door-revealed', cueId, message: `Door ${door.id} revealed` })
     }
   }
+  decayCues(state, events)
   return events
 }
 
@@ -154,5 +198,7 @@ export function recallMemory(state: GameState, cueId: string): GameEvent[] {
 export function tick(state: GameState): GameEvent[] {
   if (state.status !== 'playing') return []
   state.turn++
-  return []
+  const events: GameEvent[] = []
+  decayCues(state, events)
+  return events
 }
