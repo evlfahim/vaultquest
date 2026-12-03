@@ -50,7 +50,11 @@ function playFloor(state: GameState, maxSteps = 3000): boolean {
     if (state.player.x === exit.x && state.player.y === exit.y) return true
     // 1. if exit reachable, go
     let dir = bfsFirstDir(state, exit)
-    if (dir) { movePlayer(state, dir); continue }
+    if (dir) {
+      const events = movePlayer(state, dir)
+      if (events.some((e) => e.type === 'exit')) return true
+      continue
+    }
     // 2. recall a held cue that reveals a door (any unrecalled held cue)
     const held = state.heldCues.filter((c) => !state.recalledCues.includes(c))
     if (held.length) { recallMemory(state, held[0]); continue }
@@ -60,7 +64,11 @@ function playFloor(state: GameState, maxSteps = 3000): boolean {
       shards.sort((a, b) => (Math.abs(a.x - state.player.x) + Math.abs(a.y - state.player.y)) - (Math.abs(b.x - state.player.x) + Math.abs(b.y - state.player.y)))
       const target = shards[0]
       dir = bfsFirstDir(state, target)
-      if (dir) { movePlayer(state, dir); continue }
+      if (dir) {
+        const events = movePlayer(state, dir)
+        if (events.some((e) => e.type === 'exit')) return true
+        continue
+      }
       // shard unreachable: recall any held cue (even recalled? no) — tick to decay
       if (state.heldCues.length) {
         const cue = state.heldCues.find((c) => !state.recalledCues.includes(c))

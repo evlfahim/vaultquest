@@ -43,4 +43,4 @@ Core logic (dungeon gen, memory system, turn loop) lives in a framework-free src
 - [x] 13. Fix memory-full pickup: don't consume the shard (or don't emit a mismatched 'blocked' event) when the cue can't be held; surface a clear 'memory full' message
 - [x] 14. Make showSummary() record the run only once per run (e.g., guard on run-end flag) so repeated R presses don't inflate the runs counter
 - [x] 15. Align README with actual R behavior (summary modal, restart via New Run) and fix the bossFloor modulo inconsistency between createGame and nextFloor
-- [ ] 16. Verify a scripted/human playthrough can reach the exit and clear floors (not just random-walk), and confirm npm run preview works outside the sandbox
+- [x] 16. Verify a scripted/human playthrough can reach the exit and clear floors (not just random-walk), and confirm npm run preview works outside the sandbox

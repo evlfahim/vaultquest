@@ -102,34 +102,65 @@ export function generateDungeon(opts: DungeonOptions = {}): Dungeon {
     doors.push({ id: `door-${i}`, cueId, x: tile.x, y: tile.y, revealed: false })
   }
 
-  // Shards: one per door cue, placed in a room (not the spawn room)
+  // Shards: one per door cue, placed in a room reachable from the spawn room
+  // without crossing any hidden door (so every shard is collectible).
   const spawnRoom = rooms[0]
   const spawn: Vec = { x: spawnRoom.cx, y: spawnRoom.cy }
   const exitRoom = rooms[rooms.length - 1]
   const exit: Vec = { x: exitRoom.cx, y: exitRoom.cy }
 
+  // BFS from spawn, treating hidden doors as blocked
+  const reachable = new Set<string>()
+  const q: Vec[] = [spawn]
+  reachable.add(`${spawn.x},${spawn.y}`)
+  while (q.length) {
+    const cur = q.shift()!
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+      const nx = cur.x + dx, ny = cur.y + dy
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
+      const k = `${nx},${ny}`
+      if (reachable.has(k)) continue
+      const t = tiles[ny][nx]
+      if (t === 'wall' || t === 'hiddenDoor') continue
+      reachable.add(k)
+      q.push({ x: nx, y: ny })
+    }
+  }
+  const reachableRooms = rooms.filter((r) => {
+    for (let y = r.y; y < r.y + r.h; y++) {
+      for (let x = r.x; x < r.x + r.w; x++) {
+        if (reachable.has(`${x},${y}`)) return true
+      }
+    }
+    return false
+  })
+
+  const freeTilesIn = (r: Room): Vec[] => {
+    const free: Vec[] = []
+    for (let y = r.y; y < r.y + r.h; y++) {
+      for (let x = r.x; x < r.x + r.w; x++) {
+        if (tiles[y][x] === 'floor' && !(x === exit.x && y === exit.y) && reachable.has(`${x},${y}`)) free.push({ x, y })
+      }
+    }
+    return free
+  }
+
   for (let i = 0; i < doors.length; i++) {
     const cueId = doors[i].cueId
-    // find a free floor tile in a non-spawn room
     let placed = false
-    const roomOrder = rooms.filter((r) => r.id !== spawnRoom.id)
-    for (const r of roomOrder) {
-      const free: Vec[] = []
-      for (let y = r.y; y < r.y + r.h; y++) {
-        for (let x = r.x; x < r.x + r.w; x++) {
-          if (tiles[y][x] === 'floor' && !(x === exit.x && y === exit.y)) free.push({ x, y })
-        }
-      }
+    // prefer reachable rooms (spawn room first)
+    const ordered = [spawnRoom, ...reachableRooms.filter((r) => r.id !== spawnRoom.id)]
+    for (const r of ordered) {
+      const free = freeTilesIn(r)
       if (free.length > 0) {
         const spot = free[Math.floor(rng() * free.length)]
-        tiles[spot.y][spot.x] = 'floor'
         shards.push({ id: `shard-${i}`, cueId, x: spot.x, y: spot.y, collected: false })
         placed = true
         break
       }
     }
     if (!placed) {
-      // fallback: place in spawn room
+      // fallback: place in spawn room (always reachable)
       shards.push({ id: `shard-${i}`, cueId, x: spawn.x, y: spawn.y, collected: false })
     }
   }
@@ -154,20 +185,21 @@ export function generateDungeon(opts: DungeonOptions = {}): Dungeon {
       tiles[spot.y][spot.x] = 'hiddenDoor'
       bossDoor = { id: 'boss-door', cueId: 'boss', x: spot.x, y: spot.y, revealed: false }
       doors.push(bossDoor)
-      // boss shard placed in a non-spawn, non-exit room (must be reachable before the boss door)
-      const roomOrder = rooms.filter((r) => r.id !== spawnRoom.id && r.id !== exitRoom.id)
+      // boss shard placed in a reachable non-spawn, non-exit room (must be reachable before the boss door)
+      const roomOrder = reachableRooms.filter((r) => r.id !== spawnRoom.id && r.id !== exitRoom.id)
+      let bossPlaced = false
       for (const r of roomOrder) {
-        const free: Vec[] = []
-        for (let y = r.y; y < r.y + r.h; y++) {
-          for (let x = r.x; x < r.x + r.w; x++) {
-            if (tiles[y][x] === 'floor' && !(x === exit.x && y === exit.y)) free.push({ x, y })
-          }
-        }
+        const free = freeTilesIn(r)
         if (free.length > 0) {
           const s2 = free[Math.floor(rng() * free.length)]
           shards.push({ id: 'boss-shard', cueId: 'boss', x: s2.x, y: s2.y, collected: false })
+          bossPlaced = true
           break
         }
+      }
+      if (!bossPlaced) {
+        // fallback: spawn room (always reachable)
+        shards.push({ id: 'boss-shard', cueId: 'boss', x: spawn.x, y: spawn.y, collected: false })
       }
     }
   }

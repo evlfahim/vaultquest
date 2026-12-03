@@ -115,6 +115,25 @@ function isDoorRevealed(state: GameState, cueId: string): boolean {
   return state.recalledCues.includes(cueId)
 }
 
+function tryPickup(state: GameState, events: GameEvent[]): void {
+  const shard = state.dungeon.shards.find((s) => !s.collected && s.x === state.player.x && s.y === state.player.y)
+  if (!shard) return
+  if (state.heldCues.includes(shard.cueId)) {
+    // already holding this cue: shard is consumed (nothing to add)
+    shard.collected = true
+    events.push({ type: 'shard', cueId: shard.cueId, message: `Shard ${shard.id} (${shard.cueId})` })
+  } else if (state.heldCues.length < state.maxHeldCues) {
+    shard.collected = true
+    state.heldCues.push(shard.cueId)
+    state.cueTimers[shard.cueId] = state.decayTurns
+    state.stats.collected++
+    events.push({ type: 'shard', cueId: shard.cueId, message: `Shard ${shard.id} (${shard.cueId})` })
+  } else {
+    // memory full: do NOT consume the shard; surface a clear message
+    events.push({ type: 'blocked', message: 'memory full', cueId: shard.cueId })
+  }
+}
+
 export function movePlayer(state: GameState, dir: Direction): GameEvent[] {
   if (state.status !== 'playing') return []
   const events: GameEvent[] = []
@@ -141,23 +160,7 @@ export function movePlayer(state: GameState, dir: Direction): GameEvent[] {
   events.push({ type: 'move' })
 
   // shard pickup
-  const shard = state.dungeon.shards.find((s) => !s.collected && s.x === nx && s.y === ny)
-  if (shard) {
-    if (state.heldCues.includes(shard.cueId)) {
-      // already holding this cue: shard is consumed (nothing to add)
-      shard.collected = true
-      events.push({ type: 'shard', cueId: shard.cueId, message: `Shard ${shard.id} (${shard.cueId})` })
-    } else if (state.heldCues.length < state.maxHeldCues) {
-      shard.collected = true
-      state.heldCues.push(shard.cueId)
-      state.cueTimers[shard.cueId] = state.decayTurns
-      state.stats.collected++
-      events.push({ type: 'shard', cueId: shard.cueId, message: `Shard ${shard.id} (${shard.cueId})` })
-    } else {
-      // memory full: do NOT consume the shard; surface a clear message
-      events.push({ type: 'blocked', message: 'memory full', cueId: shard.cueId })
-    }
-  }
+  tryPickup(state, events)
 
   // exit reached
   const exit = state.dungeon.exit
@@ -220,6 +223,7 @@ export function tick(state: GameState): GameEvent[] {
   if (state.status !== 'playing') return []
   state.turn++
   const events: GameEvent[] = []
+  tryPickup(state, events)
   decayCues(state, events)
   return events
 }
