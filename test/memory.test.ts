@@ -97,3 +97,23 @@ describe('recall and reveal', () => {
     expect(ev.some((e) => e.type === 'move')).toBe(true)
   })
 })
+
+describe('memory-full pickup', () => {
+  it('does not consume the shard and emits a clear memory-full message', () => {
+    const s = fresh(42)
+    s.maxHeldCues = 1
+    s.heldCues.push('cue-other')
+    s.cueTimers['cue-other'] = 10
+    const shard = s.dungeon.shards[0]
+    if (!shard) return
+    s.player = { x: shard.x - 1, y: shard.y }
+    const ev = movePlayer(s, 'right')
+    if (s.player.x === shard.x) {
+      expect(shard.collected).toBe(false)
+      expect(s.heldCues).toEqual(['cue-other'])
+      expect(s.stats.collected).toBe(0)
+      expect(ev.some((e) => e.type === 'blocked' && e.message === 'memory full')).toBe(true)
+      expect(ev.some((e) => e.type === 'shard')).toBe(false)
+    }
+  })
+})

@@ -40,7 +40,7 @@ Core logic (dungeon gen, memory system, turn loop) lives in a framework-free src
 - [x] 10. Add floor themes and palettes; verify visual variety
 - [x] 11. Polish: glitch/memory-flash effects, audio cues, responsive layout
 - [x] 12. Write README: how to run (npm run dev), how to test (npm test), and how to turn the core into a plugin (import src/core, drive the state machine, supply your own renderer)
-- [ ] 13. Fix memory-full pickup: don't consume the shard (or don't emit a mismatched 'blocked' event) when the cue can't be held; surface a clear 'memory full' message
+- [x] 13. Fix memory-full pickup: don't consume the shard (or don't emit a mismatched 'blocked' event) when the cue can't be held; surface a clear 'memory full' message
 - [ ] 14. Make showSummary() record the run only once per run (e.g., guard on run-end flag) so repeated R presses don't inflate the runs counter
 - [ ] 15. Align README with actual R behavior (summary modal, restart via New Run) and fix the bossFloor modulo inconsistency between createGame and nextFloor
 - [ ] 16. Verify a scripted/human playthrough can reach the exit and clear floors (not just random-walk), and confirm npm run preview works outside the sandbox
