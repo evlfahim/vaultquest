@@ -28,7 +28,7 @@ TypeScript + Vite + HTML5 Canvas, plain web (no engine), localStorage for meta p
 Core logic (dungeon gen, memory system, turn loop) lives in a framework-free src/core module with no DOM/Canvas imports; the Canvas renderer and UI are thin adapters. Wrap as a plugin by importing the core as a library (e.g., npm package or ES module) and supplying your own renderer/UI — the core exposes a pure game state machine (init, step, recallMemory, tick) with events, so any host (web, Electron, Discord bot, game jam jam) can drive it.
 
 ## Steps
-- [ ] 1. Scaffold project: npm create vite vaultquest -- --template vanilla-ts; add vitest; run npm install
+- [x] 1. Scaffold project: npm create vite vaultquest -- --template vanilla-ts; add vitest; run npm install
 - [ ] 2. Write core types and dungeon generator (rooms, corridors, hidden doors, memory shards) in src/core; add unit tests for generation invariants (connectivity, hidden doors present)
 - [ ] 3. Implement turn loop and movement in src/core; test that movement, collision, and floor transitions work
 - [ ] 4. Implement memory system: collect, recall, decay; test reveal/reroute behavior and decay timing
