@@ -39,6 +39,7 @@ export interface GameState {
   log: string[]
   seed: number
   decayTurns: number
+  bossEvery: number
 }
 
 export interface GameOptions {
@@ -48,14 +49,17 @@ export interface GameOptions {
   roomCount?: number
   maxFloors?: number
   decayTurns?: number
+  bossEvery?: number
 }
 
 /** Default turns a held cue survives before fading. */
 export const DEFAULT_DECAY_TURNS = 25
+export const DEFAULT_BOSS_EVERY = 5
 
 export function createGame(opts: GameOptions = {}): GameState {
   const seed = opts.seed ?? Math.floor(Math.random() * 1e9)
-  const dungeon = generateDungeon({ seed, width: opts.width, height: opts.height, roomCount: opts.roomCount })
+  const bossEvery = opts.bossEvery ?? DEFAULT_BOSS_EVERY
+  const dungeon = generateDungeon({ seed, width: opts.width, height: opts.height, roomCount: opts.roomCount, bossFloor: 1 % bossEvery === 0 })
   return {
     floor: 1,
     dungeon,
@@ -69,6 +73,7 @@ export function createGame(opts: GameOptions = {}): GameState {
     status: 'playing',
     log: ['Floor 1'],
     seed,
+    bossEvery: opts.bossEvery ?? DEFAULT_BOSS_EVERY,
   }
 }
 
@@ -159,6 +164,7 @@ function nextFloor(state: GameState): GameEvent[] {
     width: state.dungeon.width,
     height: state.dungeon.height,
     roomCount: state.dungeon.rooms.length,
+    bossFloor: nextFloorNum % state.bossEvery === 0,
   })
   state.floor = nextFloorNum
   state.dungeon = dungeon

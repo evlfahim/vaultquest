@@ -23,6 +23,7 @@ export function generateDungeon(opts: DungeonOptions = {}): Dungeon {
   const height = opts.height ?? 30
   const roomCount = opts.roomCount ?? 7
   const seed = opts.seed ?? Math.floor(Math.random() * 1e9)
+  const bossFloor = opts.bossFloor ?? false
   const rng = mulberry32(seed)
 
   const tiles: string[][] = Array.from({ length: height }, () =>
@@ -133,14 +134,57 @@ export function generateDungeon(opts: DungeonOptions = {}): Dungeon {
     }
   }
 
+  // Boss floor: gate the exit room with a boss door requiring the 'boss' cue
+  let bossDoor: Dungeon['doors'][number] | undefined
+  if (bossFloor) {
+    const exitRoom = rooms[rooms.length - 1]
+    // find a floor tile adjacent to the exit room (outside it)
+    const candidates = corridorTiles.filter((c) =>
+      Math.abs(c.x - exitRoom.cx) <= exitRoom.w / 2 + 1 && Math.abs(c.y - exitRoom.cy) <= exitRoom.h / 2 + 1 &&
+      (c.x < exitRoom.x || c.x >= exitRoom.x + exitRoom.w || c.y < exitRoom.y || c.y >= exitRoom.y + exitRoom.h)
+    )
+    // prefer corridor tiles directly adjacent to the exit room
+    const adjacent = candidates.filter((c) =>
+      (c.x === exitRoom.x - 1 || c.x === exitRoom.x + exitRoom.w) && c.y >= exitRoom.y && c.y < exitRoom.y + exitRoom.h ||
+      (c.y === exitRoom.y - 1 || c.y === exitRoom.y + exitRoom.h) && c.x >= exitRoom.x && c.x < exitRoom.x + exitRoom.w
+    )
+    const pool = adjacent.length > 0 ? adjacent : candidates
+    const spot = pool.length > 0 ? pool[Math.floor(rng() * pool.length)] : undefined
+    if (spot) {
+      tiles[spot.y][spot.x] = 'hiddenDoor'
+      bossDoor = { id: 'boss-door', cueId: 'boss', x: spot.x, y: spot.y, revealed: false }
+      doors.push(bossDoor)
+      // boss shard placed in a non-spawn room
+      const roomOrder = rooms.filter((r) => r.id !== spawnRoom.id)
+      for (const r of roomOrder) {
+        const free: Vec[] = []
+        for (let y = r.y; y < r.y + r.h; y++) {
+          for (let x = r.x; x < r.x + r.w; x++) {
+            if (tiles[y][x] === 'floor' && !(x === exit.x && y === exit.y)) free.push({ x, y })
+          }
+        }
+        if (free.length > 0) {
+          const s2 = free[Math.floor(rng() * free.length)]
+          shards.push({ id: 'boss-shard', cueId: 'boss', x: s2.x, y: s2.y, collected: false })
+          break
+        }
+      }
+    }
+  }
+
   const tilesOut: Tile[][] = tiles.map((row) =>
     row.map((t) => ({ type: t as Tile['type'] }))
   )
   for (const d of doors) {
     tilesOut[d.y][d.x] = { type: 'hiddenDoor', cueId: d.cueId }
   }
+  if (bossDoor) {
+    tilesOut[bossDoor.y][bossDoor.x] = { type: 'hiddenDoor', cueId: 'boss' }
+  }
 
   return {
+    bossFloor,
+    bossDoor,
     width,
     height,
     tiles: tilesOut,

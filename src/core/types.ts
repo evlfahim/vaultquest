@@ -38,6 +38,8 @@ export interface HiddenDoor {
 }
 
 export interface Dungeon {
+  bossFloor?: boolean
+  bossDoor?: HiddenDoor
   width: number
   height: number
   tiles: Tile[][]
@@ -54,4 +56,5 @@ export interface DungeonOptions {
   height?: number
   roomCount?: number
   seed?: number
+  bossFloor?: boolean
 }
