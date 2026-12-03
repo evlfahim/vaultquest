@@ -5,6 +5,8 @@ import { Hud } from './ui/hud'
 import { keyToDirection, keyToRecallIndex, keyToAction, swipeToDirection } from './ui/input'
 import { loadMeta, saveMeta, derivedUpgrades, recordFloorCleared, recordRunEnd, type MetaState } from './core/meta'
 import { Shop } from './ui/shop'
+import { SummaryScreen } from './ui/summary'
+import { summarizeRun } from './core/summary'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) throw new Error('#app missing')
@@ -28,9 +30,11 @@ app.innerHTML = `
       <div id="hud"></div>
       <div id="cue-buttons" class="cue-buttons" aria-label="Recall memories"></div>
       <div id="shop" class="shop" aria-label="Meta shop"></div>
+      <button id="end-run" class="end-run-btn" type="button">End Run</button>
       <div class="controls-hint">Arrow keys / WASD to move · 1-9 to recall · R to restart · swipe or D-pad on touch</div>
     </aside>
   </main>
+  <div id="summary" class="summary" aria-hidden="true"></div>
 `
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!
@@ -41,6 +45,7 @@ const renderer = new CanvasRenderer(canvas, 24)
 const hud = new Hud(hudRoot)
 
 let meta: MetaState = loadMeta(localStorage)
+const summaryScreen = new SummaryScreen(document.querySelector<HTMLElement>('#summary')!)
 const shop = new Shop(document.querySelector<HTMLElement>('#shop')!, meta, () => {
   saveMeta(localStorage, meta)
   shop.update()
@@ -98,15 +103,37 @@ function doRecall(cueId: string): void {
 render()
 }
 
-function restart(): void {
+function showSummary(): void {
   recordRunEnd(meta)
   saveMeta(localStorage, meta)
-  state = startRun()
-  shop.update()
-render()
+  summaryScreen.show(summarizeRun(state), () => {
+    state = startRun()
+    summaryScreen.hide()
+    shop.update()
+    render()
+  })
+}
+
+function restart(): void {
+  if (summaryScreenVisible()) {
+    state = startRun()
+    summaryScreen.hide()
+    shop.update()
+    render()
+    return
+  }
+  showSummary()
+}
+
+function summaryScreenVisible(): boolean {
+  return document.querySelector('#summary')?.classList.contains('summary-visible') ?? false
 }
 
 window.addEventListener('keydown', (e) => {
+  if (summaryScreenVisible()) {
+    if (keyToAction(e.key) === 'restart' || e.key === 'Enter' || e.key === 'Escape') restart()
+    return
+  }
   const dir = keyToDirection(e.key)
   if (dir) {
     e.preventDefault()
@@ -146,5 +173,6 @@ document.querySelectorAll<HTMLButtonElement>('.dpad-btn').forEach((btn) => {
   })
 })
 
+document.querySelector<HTMLButtonElement>('#end-run')!.addEventListener('click', showSummary)
 shop.update()
 render()

@@ -45,3 +45,14 @@ body { margin: 0; background: #0d0f14; color: #e8e6f0; font-family: system-ui, s
 .shop-item-info em { color: #8f88b0; font-style: normal; }
 .shop-buy { background: #ffd166; color: #1a1730; border: none; border-radius: 6px; padding: 0.3rem 0.5rem; font-weight: 700; cursor: pointer; }
 .shop-buy:disabled { background: #3a3554; color: #6f6890; cursor: not-allowed; }
+.summary { display: none; position: fixed; inset: 0; background: rgba(10,11,16,0.82); align-items: center; justify-content: center; z-index: 10; }
+.summary.summary-visible { display: flex; }
+.summary-card { background: #141824; border: 1px solid #2a2f3d; border-radius: 12px; padding: 1.25rem 1.5rem; width: min(420px, 92vw); }
+.summary-card h2 { margin: 0 0 0.75rem; color: #ffd166; letter-spacing: 0.05em; }
+.summary-grid { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+.summary-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.3rem 0.4rem; background: #1a1f2e; border-radius: 6px; }
+.summary-label { color: #8b8fa3; }
+.summary-value { color: #e8e6f0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.summary-restart { width: 100%; background: #ffd166; color: #1a1730; border: none; border-radius: 8px; padding: 0.6rem; font-weight: 700; cursor: pointer; }
+.end-run-btn { background: #1d2230; color: #e8e6f0; border: 1px solid #2a2f3d; border-radius: 6px; padding: 0.4rem; cursor: pointer; }
+.end-run-btn:hover { border-color: #ffd166; }
