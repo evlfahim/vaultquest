@@ -66,7 +66,10 @@ const shop = new Shop(document.querySelector<HTMLElement>('#shop')!, meta, () =>
   shop.update()
 })
 
+let runRecorded = false
+
 function startRun(): GameState {
+  runRecorded = false
   const up = derivedUpgrades(meta, 25)
   return createGame({ decayTurns: up.decayTurns, maxHeldCues: up.maxHeldCues })
 }
@@ -123,7 +126,10 @@ render()
 }
 
 function showSummary(): void {
-  recordRunEnd(meta)
+  if (!runRecorded) {
+    recordRunEnd(meta)
+    runRecorded = true
+  }
   saveMeta(localStorage, meta)
   summaryScreen.show(summarizeRun(state), () => {
     state = startRun()
