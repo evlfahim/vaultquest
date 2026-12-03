@@ -27,3 +27,11 @@ body { margin: 0; background: #0d0f14; color: #e8e6f0; font-family: system-ui, s
 .cue-btn:hover { border-color: #7ee0d2; }
 .controls-hint { font-size: 0.7rem; color: #5a5f75; text-align: center; }
 @media (max-width: 860px) { .side { flex: 1 1 100%; } }
+.dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 48px); gap: 6px; justify-content: center; margin-top: 0.75rem; }
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 2; }
+.dpad-btn { background: #1d2230; color: #e8e6f0; border: 1px solid #2a2f3d; border-radius: 8px; font-size: 1.1rem; cursor: pointer; touch-action: manipulation; }
+.dpad-btn:active { background: #2a2f3d; border-color: #7ee0d2; }
+@media (hover: hover) and (pointer: fine) { .dpad { display: none; } }

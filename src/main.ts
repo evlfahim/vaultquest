@@ -2,6 +2,7 @@ import './style.css'
 import { createGame, movePlayer, recallMemory, type GameState, type Direction } from './core/game'
 import { CanvasRenderer } from './ui/renderer'
 import { Hud } from './ui/hud'
+import { keyToDirection, keyToRecallIndex, keyToAction, swipeToDirection } from './ui/input'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) throw new Error('#app missing')
@@ -14,11 +15,17 @@ app.innerHTML = `
   <main class="layout">
     <section class="stage">
       <canvas id="game-canvas" aria-label="VaultQuest dungeon"></canvas>
+      <div class="dpad" role="group" aria-label="Movement controls">
+        <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">▲</button>
+        <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">◀</button>
+        <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">▶</button>
+        <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">▼</button>
+      </div>
     </section>
     <aside class="side">
       <div id="hud"></div>
       <div id="cue-buttons" class="cue-buttons" aria-label="Recall memories"></div>
-      <div class="controls-hint">Arrow keys / WASD to move · 1-9 to recall · R to restart</div>
+      <div class="controls-hint">Arrow keys / WASD to move · 1-9 to recall · R to restart · swipe or D-pad on touch</div>
     </aside>
   </main>
 `
@@ -72,30 +79,23 @@ function restart(): void {
   render()
 }
 
-const keyMap: Record<string, Direction> = {
-  ArrowUp: 'up', w: 'up', W: 'up',
-  ArrowDown: 'down', s: 'down', S: 'down',
-  ArrowLeft: 'left', a: 'left', A: 'left',
-  ArrowRight: 'right', d: 'right', D: 'right',
-}
-
 window.addEventListener('keydown', (e) => {
-  const dir = keyMap[e.key]
+  const dir = keyToDirection(e.key)
   if (dir) {
     e.preventDefault()
     doMove(dir)
     return
   }
-  if (e.key >= '1' && e.key <= '9') {
-    const idx = parseInt(e.key, 10) - 1
+  const idx = keyToRecallIndex(e.key)
+  if (idx !== null) {
     const cueId = state.heldCues[idx]
     if (cueId) doRecall(cueId)
     return
   }
-  if (e.key === 'r' || e.key === 'R') restart()
+  if (keyToAction(e.key) === 'restart') restart()
 })
 
-// touch controls: swipe on canvas
+// touch: swipe on canvas
 let touchStart: { x: number; y: number } | null = null
 canvas.addEventListener('touchstart', (e) => {
   const t = e.touches[0]
@@ -107,9 +107,16 @@ canvas.addEventListener('touchend', (e) => {
   const dx = t.clientX - touchStart.x
   const dy = t.clientY - touchStart.y
   touchStart = null
-  if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return
-  if (Math.abs(dx) > Math.abs(dy)) doMove(dx > 0 ? 'right' : 'left')
-  else doMove(dy > 0 ? 'down' : 'up')
+  const dir = swipeToDirection(dx, dy)
+  if (dir) doMove(dir)
 }, { passive: true })
+
+// touch: on-screen D-pad
+document.querySelectorAll<HTMLButtonElement>('.dpad-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const dir = btn.dataset.dir as Direction | undefined
+    if (dir) doMove(dir)
+  })
+})
 
 render()

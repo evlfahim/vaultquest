@@ -34,7 +34,7 @@ Core logic (dungeon gen, memory system, turn loop) lives in a framework-free src
 - [x] 4. Implement memory system: collect, recall, decay; test reveal/reroute behavior and decay timing
 - [x] 5. Add boss floor gating: hidden door requires specific memory cue; test locked/unlocked states
 - [x] 6. Build Canvas renderer (grid, player, doors, shards, memory bar HUD) in src/ui; wire to core via events
-- [ ] 7. Add keyboard and touch controls; test input mapping
+- [x] 7. Add keyboard and touch controls; test input mapping
 - [ ] 8. Add meta shop and localStorage persistence (unlocks, upgrades); test save/load round-trip
 - [ ] 9. Add run summary screen with memory stats; test stat accumulation
 - [ ] 10. Add floor themes and palettes; verify visual variety
