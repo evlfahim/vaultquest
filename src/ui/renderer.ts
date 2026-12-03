@@ -1,37 +1,9 @@
 import type { GameState } from '../core/game'
 import type { Dungeon } from '../core/types'
+import { paletteForFloor } from '../core/themes'
 
-export interface Palette {
-  bg: string
-  wall: string
-  floor: string
-  hiddenDoor: string
-  revealedDoor: string
-  player: string
-  shard: string
-  exit: string
-  bossDoor: string
-}
-
-export const PALETTES: Record<string, Palette> = {
-  vault: {
-    bg: '#0d0f14',
-    wall: '#2a2f3d',
-    floor: '#171b26',
-    hiddenDoor: '#6b4fa1',
-    revealedDoor: '#3f8f5f',
-    player: '#ffd166',
-    shard: '#7ee0d2',
-    exit: '#ff6b6b',
-    bossDoor: '#c0392b',
-  },
-}
-
-export function paletteForFloor(floor: number): Palette {
-  // theme selection hook; all floors use vault palette for now
-  void floor
-  return PALETTES.vault
-}
+export type { Palette } from '../core/themes'
+export { paletteForFloor } from '../core/themes'
 
 export class CanvasRenderer {
   private canvas: HTMLCanvasElement

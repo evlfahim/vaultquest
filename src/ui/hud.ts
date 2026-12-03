@@ -1,4 +1,5 @@
 import type { GameState, GameEvent } from '../core/game'
+import { themeForFloor } from '../core/themes'
 
 export class Hud {
   private floorEl: HTMLElement
@@ -22,7 +23,7 @@ export class Hud {
   }
 
   update(state: GameState): void {
-    this.floorEl.textContent = `Floor ${state.floor}${state.dungeon.bossFloor ? ' · BOSS' : ''}`
+    this.floorEl.textContent = `Floor ${state.floor} · ${themeForFloor(state.floor).name}${state.dungeon.bossFloor ? ' · BOSS' : ''}`
     this.statsEl.textContent = `Turn ${state.turn} · ${state.stats.collected} collected / ${state.stats.recalled} recalled / ${state.stats.lost} lost`
 
     this.memoryEl.innerHTML = ''
