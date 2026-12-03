@@ -1,3 +1,29 @@
 :root { color-scheme: dark; }
+* { box-sizing: border-box; }
 body { margin: 0; background: #0d0f14; color: #e8e6f0; font-family: system-ui, sans-serif; }
-#app { max-width: 720px; margin: 0 auto; padding: 2rem; text-align: center; }
+#app { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+.app-header { text-align: center; margin-bottom: 0.75rem; }
+.app-header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.08em; color: #ffd166; }
+.tagline { margin: 0.25rem 0 0; color: #8b8fa3; font-size: 0.85rem; }
+.layout { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.stage { flex: 1 1 480px; min-width: 0; }
+#game-canvas { width: 100%; height: auto; image-rendering: pixelated; background: #0d0f14; border: 1px solid #2a2f3d; border-radius: 8px; touch-action: none; }
+.side { flex: 0 0 280px; display: flex; flex-direction: column; gap: 0.75rem; }
+.hud-top { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: #c9c4e0; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.hud-floor { font-weight: 700; color: #ffd166; }
+.hud-stats { color: #8b8fa3; }
+.hud-memory { display: flex; flex-direction: column; gap: 0.4rem; min-height: 2rem; padding: 0.5rem; background: #141824; border: 1px solid #232838; border-radius: 8px; }
+.hud-memory-empty { color: #5a5f75; font-size: 0.8rem; font-style: italic; }
+.hud-memory-chip { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; font-size: 0.75rem; }
+.hud-memory-id { color: #7ee0d2; font-weight: 600; }
+.hud-memory-bar { height: 8px; background: #232838; border-radius: 4px; overflow: hidden; }
+.hud-memory-fill { display: block; height: 100%; background: linear-gradient(90deg, #7ee0d2, #ffd166); transition: width 0.2s; }
+.hud-memory-turns { color: #8b8fa3; font-variant-numeric: tabular-nums; }
+.hud-log { background: #141824; border: 1px solid #232838; border-radius: 8px; padding: 0.5rem; max-height: 140px; overflow: hidden; font-size: 0.72rem; color: #a8a3c4; }
+.hud-log-line { padding: 0.15rem 0; border-bottom: 1px solid #1d2230; }
+.hud-log-line:last-child { border-bottom: none; }
+.cue-buttons { display: flex; flex-direction: column; gap: 0.4rem; }
+.cue-btn { background: #1d2230; color: #e8e6f0; border: 1px solid #2a2f3d; border-radius: 6px; padding: 0.45rem 0.6rem; cursor: pointer; font-size: 0.8rem; text-align: left; }
+.cue-btn:hover { border-color: #7ee0d2; }
+.controls-hint { font-size: 0.7rem; color: #5a5f75; text-align: center; }
+@media (max-width: 860px) { .side { flex: 1 1 100%; } }
