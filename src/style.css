@@ -35,3 +35,13 @@ body { margin: 0; background: #0d0f14; color: #e8e6f0; font-family: system-ui, s
 .dpad-btn { background: #1d2230; color: #e8e6f0; border: 1px solid #2a2f3d; border-radius: 8px; font-size: 1.1rem; cursor: pointer; touch-action: manipulation; }
 .dpad-btn:active { background: #2a2f3d; border-color: #7ee0d2; }
 @media (hover: hover) and (pointer: fine) { .dpad { display: none; } }
+
+.shop { background: #1a1730; border: 1px solid #2e2a4a; border-radius: 10px; padding: 0.6rem; }
+.shop-head { display: flex; justify-content: space-between; font-weight: 700; color: #e8e4ff; margin-bottom: 0.4rem; }
+.shop-gold { color: #ffd166; }
+.shop-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0; border-top: 1px solid #2e2a4a; }
+.shop-item-info { display: flex; flex-direction: column; font-size: 0.72rem; color: #b9b3d6; }
+.shop-item-info strong { color: #e8e4ff; font-size: 0.8rem; }
+.shop-item-info em { color: #8f88b0; font-style: normal; }
+.shop-buy { background: #ffd166; color: #1a1730; border: none; border-radius: 6px; padding: 0.3rem 0.5rem; font-weight: 700; cursor: pointer; }
+.shop-buy:disabled { background: #3a3554; color: #6f6890; cursor: not-allowed; }

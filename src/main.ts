@@ -3,6 +3,8 @@ import { createGame, movePlayer, recallMemory, type GameState, type Direction } 
 import { CanvasRenderer } from './ui/renderer'
 import { Hud } from './ui/hud'
 import { keyToDirection, keyToRecallIndex, keyToAction, swipeToDirection } from './ui/input'
+import { loadMeta, saveMeta, derivedUpgrades, recordFloorCleared, recordRunEnd, type MetaState } from './core/meta'
+import { Shop } from './ui/shop'
 
 const app = document.querySelector<HTMLDivElement>('#app')
 if (!app) throw new Error('#app missing')
@@ -25,6 +27,7 @@ app.innerHTML = `
     <aside class="side">
       <div id="hud"></div>
       <div id="cue-buttons" class="cue-buttons" aria-label="Recall memories"></div>
+      <div id="shop" class="shop" aria-label="Meta shop"></div>
       <div class="controls-hint">Arrow keys / WASD to move · 1-9 to recall · R to restart · swipe or D-pad on touch</div>
     </aside>
   </main>
@@ -37,7 +40,18 @@ const cueButtons = document.querySelector<HTMLElement>('#cue-buttons')!
 const renderer = new CanvasRenderer(canvas, 24)
 const hud = new Hud(hudRoot)
 
-let state: GameState = createGame()
+let meta: MetaState = loadMeta(localStorage)
+const shop = new Shop(document.querySelector<HTMLElement>('#shop')!, meta, () => {
+  saveMeta(localStorage, meta)
+  shop.update()
+})
+
+function startRun(): GameState {
+  const up = derivedUpgrades(meta, 25)
+  return createGame({ decayTurns: up.decayTurns, maxHeldCues: up.maxHeldCues })
+}
+
+let state: GameState = startRun()
 
 function render(): void {
   renderer.draw(state)
@@ -56,27 +70,40 @@ function renderCueButtons(): void {
   })
 }
 
-function pushLog(events: { message?: string }[]): void {
-  for (const ev of events) if (ev.message) state.log.push(ev.message)
+function pushLog(events: { message?: string; type?: string; floor?: number }[]): void {
+  for (const ev of events) {
+    if (ev.message) state.log.push(ev.message)
+    if (ev.type === 'floor-transition' && ev.floor !== undefined) {
+      const up = derivedUpgrades(meta, 25)
+      recordFloorCleared(meta, ev.floor - 1, up.goldPerFloor)
+      saveMeta(localStorage, meta)
+      shop.update()
+    }
+  }
 }
 
 function doMove(dir: Direction): void {
   const events = movePlayer(state, dir)
   pushLog(events)
   for (const ev of events) hud.pushEvent(ev)
-  render()
+  shop.update()
+render()
 }
 
 function doRecall(cueId: string): void {
   const events = recallMemory(state, cueId)
   pushLog(events)
   for (const ev of events) hud.pushEvent(ev)
-  render()
+  shop.update()
+render()
 }
 
 function restart(): void {
-  state = createGame()
-  render()
+  recordRunEnd(meta)
+  saveMeta(localStorage, meta)
+  state = startRun()
+  shop.update()
+render()
 }
 
 window.addEventListener('keydown', (e) => {
@@ -119,4 +146,5 @@ document.querySelectorAll<HTMLButtonElement>('.dpad-btn').forEach((btn) => {
   })
 })
 
+shop.update()
 render()

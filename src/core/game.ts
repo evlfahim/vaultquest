@@ -40,6 +40,7 @@ export interface GameState {
   seed: number
   decayTurns: number
   bossEvery: number
+  maxHeldCues: number
 }
 
 export interface GameOptions {
@@ -50,6 +51,7 @@ export interface GameOptions {
   maxFloors?: number
   decayTurns?: number
   bossEvery?: number
+  maxHeldCues?: number
 }
 
 /** Default turns a held cue survives before fading. */
@@ -70,6 +72,7 @@ export function createGame(opts: GameOptions = {}): GameState {
     stats: { collected: 0, recalled: 0, lost: 0 },
     turn: 0,
     decayTurns: opts.decayTurns ?? DEFAULT_DECAY_TURNS,
+    maxHeldCues: opts.maxHeldCues ?? 3,
     status: 'playing',
     log: ['Floor 1'],
     seed,
@@ -137,9 +140,13 @@ export function movePlayer(state: GameState, dir: Direction): GameEvent[] {
   if (shard) {
     shard.collected = true
     if (!state.heldCues.includes(shard.cueId)) {
-      state.heldCues.push(shard.cueId)
-      state.cueTimers[shard.cueId] = state.decayTurns
-      state.stats.collected++
+      if (state.heldCues.length < state.maxHeldCues) {
+        state.heldCues.push(shard.cueId)
+        state.cueTimers[shard.cueId] = state.decayTurns
+        state.stats.collected++
+      } else {
+        events.push({ type: 'blocked', message: 'memory-full', cueId: shard.cueId })
+      }
     }
     events.push({ type: 'shard', cueId: shard.cueId, message: `Shard ${shard.id} (${shard.cueId})` })
   }
