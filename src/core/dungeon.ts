@@ -154,8 +154,8 @@ export function generateDungeon(opts: DungeonOptions = {}): Dungeon {
       tiles[spot.y][spot.x] = 'hiddenDoor'
       bossDoor = { id: 'boss-door', cueId: 'boss', x: spot.x, y: spot.y, revealed: false }
       doors.push(bossDoor)
-      // boss shard placed in a non-spawn room
-      const roomOrder = rooms.filter((r) => r.id !== spawnRoom.id)
+      // boss shard placed in a non-spawn, non-exit room (must be reachable before the boss door)
+      const roomOrder = rooms.filter((r) => r.id !== spawnRoom.id && r.id !== exitRoom.id)
       for (const r of roomOrder) {
         const free: Vec[] = []
         for (let y = r.y; y < r.y + r.h; y++) {
